@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useScroll,
@@ -8,24 +8,27 @@ import {
   useMotionValue,
   useSpring,
 } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 // ── Timing constanten ─────────────────────────────────────────────
 const T = {
   photo:    0.0,
   badge:    0.3,
-  word1:    0.6,
-  word2:    0.9,
-  subtitle: 1.2,
+  word1:    0.0,
+  word2:    0.1,
+  subtitle: 0.2,
   buttons:  1.5,
   scroll:   1.8,
 };
 
 // ── Letter animatie ───────────────────────────────────────────────
+// Let op: titel en subtekst NIET op opacity 0 laten starten. Dan ziet Google
+// geen grootste element (NO_LCP) en geeft PageSpeed geen prestatiescore.
 const letterVariants = {
-  hidden: { opacity: 0, y: 60 },
+  hidden: { y: 20 },
   visible: (delay: number) => ({
-    opacity: 1,
     y: 0,
     transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
   }),
@@ -50,7 +53,7 @@ function AnimatedWord({
           initial="hidden"
           animate="visible"
           className={char === " " ? "inline-block w-[0.28em]" : `inline-block${glow ? " letter-glow" : ""}`}
-          style={{ willChange: "transform, opacity" }}
+          style={{ willChange: "transform" }}
         >
           {char === " " ? "\u00A0" : char}
         </motion.span>
@@ -103,8 +106,7 @@ function MagneticButton({
 }
 
 // ── Rotating badge ────────────────────────────────────────────────
-function RotatingBadge() {
-  const text = "OFFICIEEL GEDIPLOMEERD · BA-VERZEKERD · ";
+function RotatingBadge({ text }: { text: string }) {
   return (
     <div className="relative w-28 h-28 lg:w-32 lg:h-32">
       <div className="absolute inset-0 rounded-full border border-accent/20 animate-pulse-slow" />
@@ -123,11 +125,58 @@ function RotatingBadge() {
   );
 }
 
+// ── Achtergrondvideo ──────────────────────────────────────────────
+// Toont direct een lichte poster; de video laadt pas na de pagina zelf.
+function HeroBackground() {
+  const [loadVideo, setLoadVideo] = useState(false);
+  const [playing, setPlaying] = useState(false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const start = () => setLoadVideo(true);
+    if (document.readyState === "complete") {
+      start();
+      return;
+    }
+    window.addEventListener("load", start, { once: true });
+    return () => window.removeEventListener("load", start);
+  }, []);
+
+  const position = { objectFit: "cover", objectPosition: "center 30%" } as const;
+
+  return (
+    <>
+      <Image src="/videos/hero-poster.webp" alt="" fill priority unoptimized style={position} />
+      {loadVideo && (
+        <video
+          src="/videos/hero-web.mp4"
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden
+          onPlaying={() => setPlaying(true)}
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            opacity: playing ? 1 : 0,
+            transition: "opacity 0.8s ease",
+            ...position,
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 // ── Main Hero ─────────────────────────────────────────────────────
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollY } = useScroll();
   const bgY = useTransform(scrollY, [0, 700], [0, 120]);
+  const { t } = useLanguage();
 
   return (
     <section
@@ -143,26 +192,11 @@ export default function Hero() {
         {/* Video: cinematisch reveal */}
         <motion.div
           className="absolute inset-0"
-          initial={{ scale: 1.06, opacity: 0 }}
-          animate={{ scale: 1.0, opacity: 1 }}
+          initial={{ scale: 1.06 }}
+          animate={{ scale: 1.0 }}
           transition={{ duration: 2.0, delay: T.photo, ease: [0.25, 0.1, 0.25, 1] }}
         >
-          <video
-            autoPlay
-            muted
-            loop
-            playsInline
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              objectPosition: "center 30%",
-            }}
-          >
-            <source src="/videos/hero.mp4" type="video/mp4" />
-          </video>
+          <HeroBackground />
         </motion.div>
 
         {/* Gradient overlay 135deg */}
@@ -191,7 +225,7 @@ export default function Hero() {
         transition={{ duration: 0.8, delay: T.badge + 1.4, ease: [0.22, 1, 0.36, 1] }}
         className="absolute top-28 right-6 lg:top-32 lg:right-12 z-20"
       >
-        <RotatingBadge />
+        <RotatingBadge text={t.hero.badgeRotating} />
       </motion.div>
 
       {/* ── Content ── */}
@@ -206,7 +240,7 @@ export default function Hero() {
         >
           <span className="inline-flex items-center gap-2.5 border border-primary/35 bg-primary/12 text-accent px-5 py-2.5 text-[11px] font-semibold tracking-[0.2em] uppercase rounded-sm backdrop-blur-sm">
             <span className="w-1.5 h-1.5 bg-accent rounded-full animate-pulse" />
-            Schildersbedrijf · Sinds 2018
+            {t.hero.badge}
           </span>
         </motion.div>
 
@@ -220,31 +254,30 @@ export default function Hero() {
             className="text-foreground mb-2"
             style={{ fontSize: "clamp(52px, 7.5vw, 96px)", overflow: "visible" }}
           >
-            <AnimatedWord text="Vakmanschap" startDelay={T.word1} glow />
+            <AnimatedWord text={t.hero.word1} startDelay={T.word1} glow />
           </div>
 
           {/* "dat je ziet." — shimmer sweep als geheel woord */}
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{ y: 20 }}
+            animate={{ y: 0 }}
             transition={{ duration: 0.75, delay: T.word2, ease: [0.22, 1, 0.36, 1] }}
             className="shimmer-accent"
             style={{ fontSize: "clamp(52px, 7.5vw, 96px)", overflow: "visible", lineHeight: 1.15, paddingBottom: "0.1em" }}
           >
-            dat je ziet.
+            {t.hero.word2}
           </motion.div>
         </h1>
 
         {/* Subtekst */}
         <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={{ y: 16 }}
+          animate={{ y: 0 }}
           transition={{ duration: 0.8, delay: T.subtitle, ease: [0.22, 1, 0.36, 1] }}
           style={{ color: "#ffffff", fontWeight: 300, fontSize: "1.1rem", lineHeight: 1.85, letterSpacing: "0.02em", maxWidth: 460, textShadow: "0 1px 12px rgba(0,0,0,0.4)" }}
           className="mb-14"
         >
-          Perfectie zit in de details. Met 8 jaar vakervaring lever ik elk
-          project af zoals ik het zelf zou willen: netjes, duurzaam en op maat.
+          {t.hero.subtitle}
         </motion.p>
 
         {/* Magnetic buttons */}
@@ -263,7 +296,7 @@ export default function Hero() {
             href="/contact"
             className="group inline-flex items-center gap-3 bg-primary hover:bg-accent text-foreground px-8 py-4 text-sm font-semibold tracking-wide rounded-sm transition-all duration-500 shadow-glow-sm hover:shadow-glow-md"
           >
-            Vraag een offerte aan
+            {t.hero.cta1}
             <svg
               className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300"
               fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
@@ -276,7 +309,7 @@ export default function Hero() {
             href="/portfolio"
             className="group inline-flex items-center gap-3 border border-border hover:border-accent/50 text-muted hover:text-foreground px-8 py-4 text-sm font-semibold tracking-wide rounded-sm transition-all duration-500 backdrop-blur-sm"
           >
-            Bekijk het werk
+            {t.hero.cta2}
             <svg
               className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300"
               fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
@@ -295,7 +328,7 @@ export default function Hero() {
         className="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3"
       >
         <span className="text-muted/60 text-[9px] tracking-[0.3em] uppercase font-medium">
-          Scroll
+          {t.hero.scroll}
         </span>
         <div className="relative w-px h-12 overflow-hidden bg-border/40">
           <motion.div

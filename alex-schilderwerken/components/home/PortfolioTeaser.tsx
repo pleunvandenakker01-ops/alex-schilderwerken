@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -8,6 +9,7 @@ import {
   ReactCompareSliderImage,
 } from "react-compare-slider";
 import AnimatedSection from "@/components/ui/AnimatedSection";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const easeInQuad = (t: number) => t * t;
 const easeOutQuad = (t: number) => 1 - (1 - t) * (1 - t);
@@ -131,11 +133,11 @@ function AnimatedCompareCard({
 
   return (
     <div ref={containerRef} className="relative w-full h-full">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={before}
         alt={`${label} — voor`}
-        className="absolute inset-0 w-full h-full"
+        fill
+        sizes="(max-width: 1023px) 100vw, 600px"
         style={{ objectFit, objectPosition }}
       />
       <div
@@ -143,11 +145,11 @@ function AnimatedCompareCard({
         className="absolute inset-0"
         style={{ clipPath: "inset(0 0% 0 0)" }}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={after}
           alt={`${label} — na`}
-          className="absolute inset-0 w-full h-full"
+          fill
+          sizes="(max-width: 1023px) 100vw, 600px"
           style={{ objectFit, objectPosition }}
         />
       </div>
@@ -158,6 +160,7 @@ function AnimatedCompareCard({
 export default function PortfolioTeaser() {
   const [lightbox, setLightbox] = useState<number | null>(null);
   const lightboxProject = projects.find((p) => p.id === lightbox) ?? null;
+  const { t } = useLanguage();
 
   return (
     <section className="py-28 bg-card border-t border-border">
@@ -165,17 +168,17 @@ export default function PortfolioTeaser() {
         <AnimatedSection className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6 mb-14">
           <div>
             <span className="text-accent text-xs font-semibold tracking-[0.2em] uppercase block mb-3">
-              Recent werk
+              {t.portfolio.label}
             </span>
             <h2 className="font-display text-4xl lg:text-5xl xl:text-6xl font-bold text-foreground leading-none">
-              Portfolio
+              {t.portfolio.title}
             </h2>
           </div>
           <Link
             href="/portfolio"
             className="group flex-shrink-0 inline-flex items-center gap-2 border border-border hover:border-accent/50 text-muted hover:text-foreground px-6 py-3 text-sm font-semibold rounded-sm transition-all duration-500"
           >
-            Bekijk alle projecten
+            {t.portfolio.viewAll}
             <svg
               className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300"
               fill="none"
@@ -208,10 +211,10 @@ export default function PortfolioTeaser() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-6">
               <span className="text-[10px] text-accent tracking-[0.2em] uppercase font-semibold">
-                Buiten
+                {t.portfolio.categories.buiten}
               </span>
-              <p className="text-foreground font-semibold mt-1">Buitenschilderwerk</p>
-              <p className="text-foreground/50 text-xs mt-0.5">Voor / na</p>
+              <p className="text-foreground font-semibold mt-1">{t.services.items[1].title}</p>
+              <p className="text-foreground/50 text-xs mt-0.5">{t.portfolio.beforeAfter}</p>
             </div>
           </motion.button>
 
@@ -232,10 +235,10 @@ export default function PortfolioTeaser() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5">
               <span className="text-[10px] text-accent tracking-[0.2em] uppercase font-semibold">
-                Binnen
+                {t.portfolio.categories.binnen}
               </span>
-              <p className="text-foreground font-semibold mt-1 text-sm">Binnenschilderwerk</p>
-              <p className="text-foreground/50 text-xs mt-0.5">Voor / na</p>
+              <p className="text-foreground font-semibold mt-1 text-sm">{t.services.items[0].title}</p>
+              <p className="text-foreground/50 text-xs mt-0.5">{t.portfolio.beforeAfter}</p>
             </div>
           </motion.button>
 
@@ -258,10 +261,10 @@ export default function PortfolioTeaser() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
             <div className="absolute bottom-0 left-0 right-0 p-5">
               <span className="text-[10px] text-accent tracking-[0.2em] uppercase font-semibold">
-                Houtrot
+                {t.portfolio.categories.houtrot}
               </span>
-              <p className="text-foreground font-semibold mt-1 text-sm">Houtrotreparaties</p>
-              <p className="text-foreground/50 text-xs mt-0.5">Voor / na</p>
+              <p className="text-foreground font-semibold mt-1 text-sm">{t.services.items[3].title}</p>
+              <p className="text-foreground/50 text-xs mt-0.5">{t.portfolio.beforeAfter}</p>
             </div>
           </motion.button>
         </div>
@@ -320,7 +323,7 @@ export default function PortfolioTeaser() {
                   {lightboxProject.description}
                 </p>
                 <p className="text-accent text-xs mt-1 opacity-70">
-                  Schuif de slider om voor/na te vergelijken
+                  {t.portfolio.sliderHint}
                 </p>
               </div>
             </motion.div>

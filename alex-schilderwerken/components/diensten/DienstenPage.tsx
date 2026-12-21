@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import AnimatedSection from "@/components/ui/AnimatedSection";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 function IconHome() {
   return (
@@ -44,109 +45,62 @@ function IconLayers() {
   );
 }
 
-
-const diensten = [
-  {
-    id: "binnenschilderwerk",
-    icon: <IconHome />,
-    image: { src: "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=800", position: "center" },
-    title: "Binnenschilderwerk",
-    shortDesc: "Vakkundig afgewerkte muren, plafonds en kozijnen",
-    desc: `Van voorbereiding tot eindresultaat — ik zorg dat elke vierkante meter er perfect uitziet. Muren worden grondig voorbereid: plamuren waar nodig, schuren en ontstoffen voordat het schilderwerk begint.\n\nDe eindlaag wordt aangebracht met de verfspuit of roller, afhankelijk van het oppervlak. Altijd met Sigma-verf — want kwaliteit begint met het juiste materiaal.`,
-    included: ["Muren en plafonds", "Kozijnen en deuren", "Radiatoren en plinten", "Voorbereiding en afdekking"],
-  },
-  {
-    id: "buitenschilderwerk",
-    icon: <IconBuilding />,
-    image: { src: "/alex-schilderwerken/Huis 3 bezig met schilderen.jpeg", position: "center" },
-    title: "Buitenschilderwerk",
-    shortDesc: "Bescherming en uitstraling voor uw gevel",
-    desc: `Buitenwerk vraagt om een andere aanpak dan binnenwerk. Hout moet grondig ontvet en geschuurd worden, oude verf die loslaat wordt verwijderd, en daarna volgt een grondlaag voor maximale hechting.\n\nKozijnen, boeidelen, dakgoten en gevelpanelen — alles wordt vakkundig behandeld met weerbestendige verf van Sigma. Het resultaat is jarenlange bescherming én een perfecte uitstraling.`,
-    included: ["Gevels en kozijnen", "Dakgoten en boeidelen", "Schuren en gronden", "Weerbestendige afwerking"],
-  },
-  {
-    id: "tex",
-    icon: <IconBrush />,
-    image: { src: "https://images.pexels.com/photos/6474302/pexels-photo-6474302.jpeg", position: "center" },
-    title: "Tex spuiten & rollen",
-    shortDesc: "Structuurpleister voor een modern, egaal resultaat",
-    desc: `Tex is een structuurverf die muren en plafonds een moderne, effen uitstraling geeft. Het kan worden gespoten voor een fijn gespoten effect, of gerold voor een iets grovere textuur.\n\nEen uitstekende keuze voor nieuwbouw, renovatie of wanneer u rauwe of beschadigde muren wilt wegwerken. Ik geef u advies over de beste methode voor uw situatie.`,
-    included: ["Spuittechniek of rolmethode", "Fijn of grof structuureffect", "Plafonds en muren", "Kleur naar keuze"],
-  },
-  {
-    id: "houtrot",
-    icon: <IconWrench />,
-    image: { src: "https://images.pexels.com/photos/13159228/pexels-photo-13159228.jpeg", position: "center" },
-    title: "Houtrotreparaties",
-    shortDesc: "Aangetast hout vakkundig hersteld",
-    desc: `Houtrot is een sluipend probleem. Wordt het niet tijdig aangepakt, dan kan schade aan kozijnen, raamkozijnen of dakranden snel uitbreiden.\n\nIk snij het aangetaste hout weg, behandel de ondergrond met een consolidant, en vul daarna op met reparatiemortel. Na uitharden wordt alles geschuurd en geschilderd — u ziet het verschil niet meer.`,
-    included: ["Diagnose en reparatie", "Kozijnen en raamkozijnen", "Dakranden en boeidelen", "Afwerking en schilderen"],
-  },
-  {
-    id: "pleisterwerk",
-    icon: <IconLayers />,
-    image: { src: "https://images.pexels.com/photos/5691596/pexels-photo-5691596.jpeg", position: "center" },
-    title: "Pleisterwerk",
-    shortDesc: "Gladde, vloeiende wandoppervlakken",
-    desc: `Een goede schilderlaag staat of valt met de ondergrond. Ik voer pleisterwerk uit op muren en plafonds om oneffenheden weg te werken en een gladde, spuitklare ondergrond te creëren.\n\nOf het nu gaat om kleine reparaties of volledige wanden — ik zorg voor een naadloos resultaat dat als basis dient voor een perfecte verflaag.`,
-    included: ["Muren en plafonds egaliseren", "Reparatie van beschadigingen", "Naden en scheuren opvullen", "Spuitklare ondergrond"],
-  },
+const dienstIcons = [<IconHome key="home" />, <IconBuilding key="building" />, <IconBrush key="brush" />, <IconWrench key="wrench" />, <IconLayers key="layers" />];
+const dienstImages = [
+  { src: "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=800", position: "center" },
+  { src: "/alex-schilderwerken/Huis 3 bezig met schilderen.jpeg", position: "center" },
+  { src: "https://images.pexels.com/photos/6474302/pexels-photo-6474302.jpeg", position: "center" },
+  { src: "https://images.pexels.com/photos/13159228/pexels-photo-13159228.jpeg", position: "center" },
+  { src: "https://images.pexels.com/photos/5691596/pexels-photo-5691596.jpeg", position: "center" },
 ];
+const dienstIds = ["binnenschilderwerk", "buitenschilderwerk", "tex", "houtrot", "pleisterwerk"];
 
 export default function DienstenPage() {
+  const { t } = useLanguage();
+  const p = t.dienstenPage;
+
   return (
     <div className="min-h-screen bg-background pt-20">
       <section className="py-24 bg-card border-b border-border">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <AnimatedSection>
-            <span className="text-accent text-xs font-semibold tracking-[0.2em] uppercase block mb-4">
-              Wat ik doe
-            </span>
-            <h1 className="font-display text-5xl lg:text-6xl font-bold text-foreground mb-6">
-              Diensten
-            </h1>
-            <p className="text-muted text-lg max-w-2xl leading-relaxed">
-              Van binnenschilderwerk tot verzekeringsherstel — elk project pak ik aan met dezelfde
-              nauwkeurigheid en vakmanschap. Altijd met Sigma-verf, altijd BA-verzekerd.
-            </p>
+            <span className="text-accent text-xs font-semibold tracking-[0.2em] uppercase block mb-4">{p.label}</span>
+            <h1 className="font-display text-5xl lg:text-6xl font-bold text-foreground mb-6">{p.title}</h1>
+            <p className="text-muted text-lg max-w-2xl leading-relaxed">{p.subtitle}</p>
           </AnimatedSection>
         </div>
       </section>
 
       <section className="py-20">
         <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-5">
-          {diensten.map((dienst, i) => (
+          {p.items.map((dienst, i) => (
             <motion.div
-              key={dienst.id}
-              id={dienst.id}
+              key={dienstIds[i]}
+              id={dienstIds[i]}
               initial={{ opacity: 0, y: 40 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.8, delay: 0.1, ease: [0.25, 0.1, 0.25, 1] }}
               className="group bg-card border border-border hover:border-accent/30 rounded-sm overflow-hidden transition-all duration-500 hover:shadow-glow-sm"
             >
-              {dienst.image && (
-                <div className="h-52 sm:h-60 lg:h-64 overflow-hidden relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={dienst.image.src}
-                    alt={dienst.title}
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    style={{ objectPosition: dienst.image.position }}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-transparent to-transparent" />
-                </div>
-              )}
+              <div className="h-52 sm:h-60 lg:h-64 overflow-hidden relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={dienstImages[i].src}
+                  alt={dienst.title}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  style={{ objectPosition: dienstImages[i].position }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-transparent to-transparent" />
+              </div>
               <div className="p-8 lg:p-10 grid lg:grid-cols-2 gap-8 lg:gap-16">
                 <div>
                   <div className="flex items-center gap-4 mb-6">
                     <div className="w-12 h-12 bg-primary/20 border border-primary/30 rounded-sm flex items-center justify-center text-accent group-hover:bg-primary/30 group-hover:border-accent/50 transition-all duration-300">
-                      {dienst.icon}
+                      {dienstIcons[i]}
                     </div>
                     <div>
-                      <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground">
-                        {dienst.title}
-                      </h2>
+                      <h2 className="font-display text-2xl lg:text-3xl font-bold text-foreground">{dienst.title}</h2>
                       <p className="text-accent text-sm mt-1">{dienst.shortDesc}</p>
                     </div>
                   </div>
@@ -159,9 +113,7 @@ export default function DienstenPage() {
 
                 <div className="flex flex-col justify-between">
                   <div>
-                    <h3 className="text-foreground font-semibold text-xs tracking-[0.18em] uppercase mb-5">
-                      Wat is inbegrepen
-                    </h3>
+                    <h3 className="text-foreground font-semibold text-xs tracking-[0.18em] uppercase mb-5">{p.included}</h3>
                     <ul className="space-y-3">
                       {dienst.included.map((item) => (
                         <li key={item} className="flex items-center gap-3 text-muted text-sm">
@@ -173,11 +125,8 @@ export default function DienstenPage() {
                       ))}
                     </ul>
                   </div>
-                  <Link
-                    href="/contact"
-                    className="mt-8 inline-flex items-center gap-2 bg-primary hover:bg-accent text-foreground px-6 py-3 text-sm font-semibold rounded-sm transition-all duration-500 w-fit shadow-glow-sm hover:shadow-glow-md"
-                  >
-                    Offerte aanvragen
+                  <Link href="/contact" className="mt-8 inline-flex items-center gap-2 bg-primary hover:bg-accent text-foreground px-6 py-3 text-sm font-semibold rounded-sm transition-all duration-500 w-fit shadow-glow-sm hover:shadow-glow-md">
+                    {p.requestQuote}
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                       <path strokeLinecap="round" strokeLinejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
@@ -192,17 +141,10 @@ export default function DienstenPage() {
       <section className="py-20 bg-card border-t border-border">
         <div className="max-w-4xl mx-auto px-6 lg:px-8 text-center">
           <AnimatedSection>
-            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-5">
-              Niet zeker welke dienst u nodig heeft?
-            </h2>
-            <p className="text-muted text-base mb-10 leading-relaxed">
-              Ik kom altijd langs voor een vrijblijvende inmeting en geef u eerlijk advies.
-            </p>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 bg-primary hover:bg-accent text-foreground px-8 py-4 font-semibold rounded-sm transition-all duration-500 shadow-glow-md"
-            >
-              Vraag een gratis adviesgesprek aan
+            <h2 className="font-display text-3xl lg:text-4xl font-bold text-foreground mb-5">{p.ctaTitle}</h2>
+            <p className="text-muted text-base mb-10 leading-relaxed">{p.ctaSubtitle}</p>
+            <Link href="/contact" className="inline-flex items-center gap-2 bg-primary hover:bg-accent text-foreground px-8 py-4 font-semibold rounded-sm transition-all duration-500 shadow-glow-md">
+              {p.ctaBtn}
             </Link>
           </AnimatedSection>
         </div>

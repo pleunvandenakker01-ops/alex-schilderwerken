@@ -6,6 +6,7 @@ import Footer from "@/components/layout/Footer";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import CallButton from "@/components/ui/CallButton";
+import { LanguageProvider } from "@/contexts/LanguageContext";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -21,8 +22,8 @@ const playfair = Playfair_Display({
 
 export const metadata: Metadata = {
   title: {
-    default: "Alex Schilderwerken | Vakmanschap dat je ziet",
-    template: "%s | Alex Schilderwerken",
+    default: "Lanotte Schilderwerken | Vakmanschap dat je ziet",
+    template: "%s | Lanotte Schilderwerken",
   },
   description:
     "Premium schildersbedrijf met 8 jaar ervaring. Binnenschilderwerk, buitenschilderwerk, tex spuiten, houtrotreparaties en meer. BA-verzekerd, officieel gediplomeerd.",
@@ -36,14 +37,13 @@ export const metadata: Metadata = {
     "pleisterwerk",
     "BA-verzekerd",
     "gediplomeerd schilder",
-    "Sigma verf",
   ],
-  authors: [{ name: "Alex Schilderwerken" }],
+  authors: [{ name: "Lanotte Schilderwerken" }],
   openGraph: {
     type: "website",
     locale: "nl_NL",
-    siteName: "Alex Schilderwerken",
-    title: "Alex Schilderwerken | Vakmanschap dat je ziet",
+    siteName: "Lanotte Schilderwerken",
+    title: "Lanotte Schilderwerken | Vakmanschap dat je ziet",
     description:
       "Premium schildersbedrijf met 8 jaar ervaring. BA-verzekerd, officieel gediplomeerd.",
   },
@@ -63,13 +63,15 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} bg-background text-foreground antialiased`}
       >
-        <SmoothScroll>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <WhatsAppButton />
-          <CallButton />
-        </SmoothScroll>
+        <LanguageProvider>
+          <SmoothScroll>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <WhatsAppButton />
+            <CallButton />
+          </SmoothScroll>
+        </LanguageProvider>
       </body>
     </html>
   );

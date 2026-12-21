@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://alexschilderwerken.nl";
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://lanotteschilderwerken.nl";
 
   return {
     rules: { userAgent: "*", allow: "/" },

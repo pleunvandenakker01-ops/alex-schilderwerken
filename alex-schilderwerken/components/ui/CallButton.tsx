@@ -45,7 +45,7 @@ export default function CallButton() {
 
       <a
         href="tel:0618269798"
-        aria-label="Bel Alex Schilderwerken direct op 06 18 26 97 98"
+        aria-label="Bel Lanotte Schilderwerken direct op 06 18 26 97 98"
         className="call-btn"
         style={{
           position: "relative",

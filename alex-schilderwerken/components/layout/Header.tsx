@@ -4,19 +4,21 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/diensten", label: "Diensten" },
-  { href: "/portfolio", label: "Portfolio" },
-  { href: "/over-alex", label: "Over Alex" },
-  { href: "/contact", label: "Contact" },
-];
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { lang, toggle, t } = useLanguage();
+
+  const navLinks = [
+    { href: "/", label: t.header.nav.home },
+    { href: "/diensten", label: t.header.nav.diensten },
+    { href: "/portfolio", label: t.header.nav.portfolio },
+    { href: "/over-alex", label: t.header.nav.overAlex },
+    { href: "/contact", label: t.header.nav.contact },
+  ];
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 80);
@@ -31,8 +33,8 @@ export default function Header() {
   return (
     <>
       <motion.header
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ y: -20 }}
+        animate={{ y: 0 }}
         transition={{ duration: 0.8, delay: 0.2, ease: [0.25, 0.1, 0.25, 1] }}
         className="fixed top-0 left-0 right-0 z-50"
       >
@@ -55,28 +57,14 @@ export default function Header() {
         >
           <nav className="max-w-7xl mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-3 group" aria-label="Alex Schilderwerken - home">
+            <Link href="/" aria-label="Alex Schilderwerken - home">
               <img
-                src="/logo.svg"
-                alt=""
-                width={40}
-                height={40}
-                style={{ width: 40, height: 40, flexShrink: 0 }}
+                src="/logo-lanotte-web.webp"
+                width={103}
+                height={72}
+                alt="Alex Schilderwerken"
+                style={{ height: 72, width: "auto", display: "block" }}
               />
-              <div className="flex flex-col leading-none">
-                <span
-                  className="font-display text-foreground group-hover:text-accent transition-colors duration-300"
-                  style={{ fontSize: 22, fontWeight: 600, letterSpacing: "-0.02em" }}
-                >
-                  Alex
-                </span>
-                <span
-                  className="text-muted uppercase"
-                  style={{ fontSize: 9, fontWeight: 400, letterSpacing: "0.15em", marginTop: 4 }}
-                >
-                  Schilderwerken
-                </span>
-              </div>
             </Link>
 
             {/* Desktop Nav */}
@@ -102,13 +90,29 @@ export default function Header() {
               ))}
             </ul>
 
-            {/* CTA + Mobile toggle */}
+            {/* CTA + Lang toggle + Mobile toggle */}
             <div className="flex items-center gap-4">
+              {/* Language toggle */}
+              <div className="hidden lg:flex items-center gap-1 text-xs font-semibold tracking-wider">
+                <button
+                  onClick={toggle}
+                  className={lang === "nl" ? "text-accent" : "text-muted hover:text-foreground transition-colors duration-200"}
+                >
+                  NL
+                </button>
+                <span className="text-border/60">|</span>
+                <button
+                  onClick={toggle}
+                  className={lang === "en" ? "text-accent" : "text-muted hover:text-foreground transition-colors duration-200"}
+                >
+                  EN
+                </button>
+              </div>
               <Link
                 href="/contact"
                 className="hidden lg:flex items-center gap-2 bg-primary hover:bg-accent text-foreground px-5 py-2.5 text-sm font-semibold tracking-wide transition-all duration-500 rounded-sm shadow-glow-sm hover:shadow-glow-md"
               >
-                Offerte aanvragen
+                {t.header.cta}
               </Link>
 
               <button
@@ -170,11 +174,17 @@ export default function Header() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: navLinks.length * 0.05 }}
               >
-                <Link
+                {/* Mobile language toggle */}
+              <div className="flex items-center gap-1 text-xs font-semibold tracking-wider mt-2">
+                <button onClick={toggle} className={lang === "nl" ? "text-accent" : "text-muted"}>NL</button>
+                <span className="text-border/60">|</span>
+                <button onClick={toggle} className={lang === "en" ? "text-accent" : "text-muted"}>EN</button>
+              </div>
+              <Link
                   href="/contact"
                   className="inline-flex bg-primary hover:bg-accent text-foreground px-6 py-3 text-sm font-semibold tracking-wide transition-all duration-300 rounded-sm"
                 >
-                  Offerte aanvragen
+                  {t.header.cta}
                 </Link>
               </motion.li>
             </ul>
